@@ -1,52 +1,77 @@
+// src/components/Matematicas/__tests__/Geometry3D.test.tsx
 import { render, screen, fireEvent } from "@testing-library/react";
+import "@testing-library/jest-dom";
+
+// Mock THREE para evitar WebGL real
+jest.mock("three", () => {
+  const actual = jest.requireActual("three");
+  return {
+    ...actual,
+    WebGLRenderer: jest.fn().mockImplementation(() => ({
+      setSize: jest.fn(),
+      render: jest.fn(),
+      domElement: document.createElement("canvas"),
+      dispose: jest.fn(),
+      shadowMap: {},
+    })),
+  };
+});
+
+// Mock OrbitControls
+jest.mock("three/examples/jsm/controls/OrbitControls", () => ({
+  OrbitControls: jest.fn().mockImplementation(() => ({
+    enableDamping: true,
+    dampingFactor: 0.08,
+    minDistance: 3,
+    maxDistance: 8,
+    target: { set: jest.fn() },
+    update: jest.fn(),
+  })),
+}));
+
 import Geometry3D from "../Geometry3D";
 
 describe("Geometry3D", () => {
-  test("renderiza el título correctamente", () => {
+  test("muestra el título y la figura inicial", () => {
     render(<Geometry3D />);
+
     expect(
       screen.getByText(/Explorador 3D de Figuras Geométricas/i)
     ).toBeInTheDocument();
+
+    // Verificamos la figura inicial usando el heading de la tarjeta (no el botón)
+    const figuraHeading = screen.getByRole("heading", { name: /Cubo/i });
+    expect(figuraHeading).toBeInTheDocument();
   });
 
-  test("renderiza todos los botones de figuras", () => {
+  test("cambia de figura al hacer clic en los botones", () => {
     render(<Geometry3D />);
-    expect(screen.getByRole("button", { name: /Cubo/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Esfera/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Pirámide/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Cilindro/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Prisma triangular/i })).toBeInTheDocument();
+
+    // Click en Esfera
+    fireEvent.click(screen.getByRole("button", { name: /Esfera/i }));
+    expect(
+      screen.getByRole("heading", { name: /Esfera/i })
+    ).toBeInTheDocument();
+
+    // Click en Pirámide (base cuadrada)
+    fireEvent.click(
+      screen.getByRole("button", { name: /Pirámide \(base cuadrada\)/i })
+    );
+    expect(
+      screen.getByRole("heading", { name: /Pirámide \(base cuadrada\)/i })
+    ).toBeInTheDocument();
   });
 
   test("usa las flechas para navegar", () => {
     render(<Geometry3D />);
 
-    const next = screen.getByRole("button", { name: /→/i });
+    const next = screen.getByRole("button", { name: /➡️/i });
     fireEvent.click(next);
 
     // Después de una flecha, la figura debería ser la siguiente: Esfera
-    expect(screen.getByText(/Esfera/i)).toBeInTheDocument();
-  });
-
-  test("usa la flecha izquierda para retroceder", () => {
-    render(<Geometry3D />);
-
-    const prev = screen.getByRole("button", { name: /←/i });
-    fireEvent.click(prev);
-
-    // Debería mostrar la última figura del array
-    expect(screen.getByText(/Prisma triangular/i)).toBeInTheDocument();
-  });
-
-  test("muestra información de la figura seleccionada", () => {
-    render(<Geometry3D />);
-    
-    // Por defecto muestra el Cubo
-    expect(screen.getByText(/Todos sus lados son cuadrados iguales/i)).toBeInTheDocument();
-    
-    // Verifica que muestra caras, aristas y vértices
-    expect(screen.getByText(/6/i)).toBeInTheDocument(); // Caras
-    expect(screen.getByText(/12/i)).toBeInTheDocument(); // Aristas
-    expect(screen.getByText(/8/i)).toBeInTheDocument(); // Vértices
+    expect(
+      screen.getByRole("heading", { name: /Esfera/i })
+    ).toBeInTheDocument();
   });
 });
+

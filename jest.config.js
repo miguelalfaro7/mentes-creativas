@@ -21,10 +21,16 @@ export default {
 
   extensionsToTreatAsEsm: [".ts", ".tsx"],
 
-  // AÑADIDO: Permite transformar módulos de three.js
   transformIgnorePatterns: [
     "node_modules/(?!(three)/)"
   ],
+
+  // Añadir globals de Jest
+  globals: {
+    'ts-jest': {
+      isolatedModules: true,
+    }
+  },
 
   collectCoverageFrom: [
     "src/**/*.{ts,tsx}",
@@ -54,4 +60,4 @@ export default {
   ],
 
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json"],
-};  
+};
